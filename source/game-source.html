@@ -137,6 +137,9 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
 .grp .o.c::after,.obj.c::after{content:attr(data-n);position:absolute;right:-8px;top:-8px;font-size:13px;background:var(--coral);color:#fff;border-radius:999px;min-width:20px;height:20px;display:grid;place-items:center;font-family:Fredoka,sans-serif;filter:none}
 .hl{outline:4px solid var(--sun);outline-offset:3px;border-radius:14px;transform:scale(1.06);transition:transform .3s}
 .lrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.lrow>div{background:var(--bg);border-radius:16px;padding:8px 12px;text-align:center;font-size:30px;font-weight:600;min-width:64px}.lrow small{display:block;font-size:14px;font-weight:500;color:var(--soft)}
+.dice{width:150px;height:150px}.frame{display:grid;grid-template-columns:repeat(5,54px);gap:6px;padding:8px;background:var(--bg);border-radius:16px}.frame .o{display:grid;place-items:center;width:54px;height:54px;background:#fff;border-radius:12px;font-size:30px}.frame .o.hole{border:3px dashed var(--coral);box-sizing:border-box;cursor:pointer}.frame .o.c{filter:drop-shadow(0 0 4px var(--coral))}.frame .o.c::after{content:attr(data-n);position:absolute;right:-6px;top:-6px;font-size:13px;background:var(--coral);color:#fff;border-radius:999px;min-width:20px;height:20px;display:grid;place-items:center}.frame .o{position:relative}
+@media (max-width:390px){.frame{grid-template-columns:repeat(5,46px)}.frame .o{width:46px;height:46px;font-size:26px}}
+.ng{display:flex;flex-direction:column;align-items:center;gap:2px}.ng b{font-size:30px;color:var(--sea)}.ng .grp{max-width:none}.eq.sm{font-size:30px}.mini{display:flex;align-items:center;gap:6px;transform:scale(.75)}
 .eq{font-size:40px;font-weight:600;color:var(--sea);width:100%;text-align:center}
 .plus{font-size:34px;font-weight:600;color:var(--soft)}
 .big{font-size:84px;line-height:1}
@@ -657,13 +660,30 @@ const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunda
 /* ---------- skills ---------- */
 const nums=(ans,lo,hi,n,extra=[])=>{const set=new Set([ans]);const pool=shuffle([...extra,ans-1,ans+1,ans-2,ans+2,ans+3,ans-3].filter(x=>x>=lo&&x<=hi&&x!==ans));for(const x of pool){if(set.size>=n)break;set.add(x)}let g=hi;while(set.size<n&&g>=lo){set.add(g--)}return [...set].sort((a,b)=>a-b).map(v=>({v,h:String(v),say:String(v)}))};
 function grpHTML(k,t,gone=0,cls=''){let s=`<div class="grp ${cls}">`;for(let i=0;i<k;i++)s+=`<span class="o${i>=k-gone?' g':''}" data-tap="1">${t[0]}</span>`;return s+'</div>'}
+const DICE={1:[[50,50]],2:[[28,28],[72,72]],3:[[24,24],[50,50],[76,76]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[26,26],[74,26],[50,50],[26,74],[74,74]],6:[[28,22],[72,22],[28,50],[72,50],[28,78],[72,78]]};
+const diceHTML=k=>`<svg class="dice" viewBox="0 0 100 100" role="img" aria-label="${k} dots"><rect x="4" y="4" width="92" height="92" rx="18" fill="#fff" stroke="#d9cfbf" stroke-width="3"/>${DICE[k].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" fill="#ef7b5b"/>`).join('')}</svg>`;
+function frameHTML(k,n,t){let s=`<div class="frame f${n}">`;for(let i=0;i<n;i++)s+=i<k?`<span class="o">${t[0]}</span>`:`<span class="o hole" data-tap="1"></span>`;return s+'</div>'}
 const SK={
 count:{fam:'num',name:'Counting',lv:['up to 5','up to 10','up to 15'],
  gen(L){const t=thing();const k=R([1,3,7][L],[5,10,15][L]);const q=pick([`How many ${t[2]} can you count?`,`Count the ${t[2]}. How many?`,`How many ${t[2]} are hiding here?`]);
   return{key:'count'+k+t[1],q,say:q,vis:`<div class="field" id="field"></div>`,after(){scatter(k,t[0])},ch:nums(k,1,[6,12,18][L],4),ans:k,hint:'Touch each one as you count. Each one gets a number.',demo:`Let’s count together… there are ${k}.`,tapCount:true}}},
-add:{fam:'num',name:'Adding',lv:['up to 3','up to 4','up to 5','up to 6','up to 7','up to 8','up to 10','bigger + smaller, to 10','up to 15','up to 20'],
- gen(L,f){const t=thing();const AL=[[1,2,3,2],[1,3,4,2],[1,4,5,3],[1,5,6,3],[1,6,7,4],[1,7,8,4],[1,9,10,5],[5,9,10,5],[4,12,15,9],[6,14,20,9]][L];const m=AL[2];let a,b,g=0;do{a=R(AL[0],AL[1]);b=R(1,AL[3]);g++}while(g<200&&(a+b>m||(L>=8&&a+b<10)||(L>=1&&L<8&&a+b<Math.max(2,m-3))));const q=pick(ADD_T)(a,b,t,f.n.split(' ')[0])+' '+pick(ADD_Q);
-  return{key:`add${a}+${b}`,q,say:q,vis:grpHTML(a,t)+'<span class="plus">+</span>'+grpHTML(b,t),ch:nums(a+b,1,m+2,L<3?3:4,[a,b,Math.abs(a-b)]),ans:a+b,hint:`Count the first ${a}, then keep counting the new ones.`,demo:`${a} and ${b} more makes ${a+b}.`,tapCount:true}}},
+add:{fam:'num',name:'Math',lv:['count to 5','quick look','more or fewer','make 5','add to 5','add to 5 with numbers','take away from 5','make 10','add to 10','add to 10 with numbers'],
+ teach:L=>({0:'count',1:'look',2:'cmp',3:'five',4:'add',6:'take',7:'ten'})[L],
+ gen(L,f){const pre=g=>(g.key='m'+L+g.key,g);
+  if(L==0){const g=SK.count.gen(0);g.ch=nums(g.ans,1,6,3);return pre(g)}
+  if(L==1){const k=R(1,5);const q=pick(['Have a quick look. How many dots?','Look! How many dots do you see?','How many dots? Look at the shape!']);
+   return pre({key:'look'+k,q,say:q,vis:diceHTML(k),ch:nums(k,1,6,3),ans:k,hint:'Look at the shape the dots make, like on a dice.',demo:`These dots make ${k}.`})}
+  if(L==2)return pre(SK.compare.gen(Math.random()<.6?0:1));
+  if(L==3){const t=thing();const a=R(1,4);const q=pick([`How many more ${t[2]} make 5?`,`We need 5 ${t[2]}. How many more?`]);
+   return pre({key:'five'+a+t[1],q,say:q,vis:frameHTML(a,5,t),ch:nums(5-a,1,5,3),ans:5-a,hint:'Count the empty circles. Each one needs one more.',demo:`${a} and ${5-a} make 5.`,tapCount:true})}
+  if(L==6){const g=SK.sub.gen(0,f);g.ch=nums(g.ans,0,5,3,[g.ans+1]);return pre(g)}
+  if(L==7){const t=thing();const k=Math.random()<.7?R(5,9):R(1,4);const q=pick([`How many more ${t[2]} make 10?`,`We need 10 ${t[2]}. How many more?`]);
+   return pre({key:'ten'+k+t[1],q,say:q,vis:frameHTML(k,10,t),ch:nums(10-k,1,9,k>=5?3:4),ans:10-k,hint:'Count the empty boxes.',demo:`${k} and ${10-k} make 10.`,tapCount:true})}
+  const t=thing();const lo=L>=8?5:2,hi=L>=8?10:5;let a,b,g=0;do{a=R(1,hi-1);b=R(1,L>=8?5:4);g++}while(g<200&&(a+b>hi||a+b<lo));
+  const q=pick(ADD_T)(a,b,t,f.n.split(' ')[0])+' '+pick(ADD_Q);
+  const lab=L==5||L==9;const gh=(k)=>lab?`<div class="ng">${grpHTML(k,t)}<b>${k}</b></div>`:grpHTML(k,t);
+  const vis=L==9?`<div class="eq">${a} + ${b} = ?</div><div class="mini">${grpHTML(a,t)}<span class="plus">+</span>${grpHTML(b,t)}</div>`:gh(a)+'<span class="plus">+</span>'+gh(b)+(lab?`<div class="eq sm">${a} + ${b} = ?</div>`:'');
+  return pre({key:`add${a}+${b}`,q,say:q,vis,ch:nums(a+b,1,hi+2,L<8?3:4,[a,b,Math.abs(a-b)]),ans:a+b,hint:`Count the first ${a}, then keep counting the new ones.`,demo:`${a} and ${b} more makes ${a+b}.`,tapCount:true})}},
 sub:{fam:'num',name:'Taking away',lv:['from 5','from 10','from 15'],
  gen(L,f){const t=thing();const a=R([3,5,9][L],[5,10,15][L]),b=R(1,a-1);const q=pick(SUB_T)(a,b,t,f.n.split(' ')[0])+' '+pick(SUB_Q);
   return{key:`sub${a}-${b}`,q,say:q,vis:grpHTML(a,t),after(){setTimeout(()=>{const os=[...document.querySelectorAll('#vis .o')].slice(a-b);os.forEach(o=>o.classList.add('gone'))},700)},ch:nums(a-b,0,a+1,4,[a,b,a+b]),ans:a-b,hint:'Don’t count the faded ones — they went away. Count the rest.',demo:`${a} take away ${b} leaves ${a-b}.`,tapCount:true}}},
@@ -779,13 +799,13 @@ function jarFill(x){const b=$('#build');if(!b)return;b.outerHTML=jarHTML(x);cons
 function hlSay(list){list.forEach(v=>{say(`{${v}}, like ${VA[v][0]}.`,false,false,()=>{if(!CUR)return;const k=CUR.ch.findIndex(c=>c.v===v);const b=document.querySelector(`.ch[data-i="${k}"]`);if(b){b.classList.add('hl');setTimeout(()=>b.classList.remove('hl'),1100)}})})}
 const FAM_OLD={num:{name:'adding and numbers',skills:['add','count','sub','compare','pattern','shapes']},word:{name:'vowels and words',skills:['vowel','first','rhyme']},world:{name:'seasons and time',skills:['season','nextseason','daypart','days']}};
 const SECT=[
- {id:'add',name:'Adding',line:'Put two groups together and count them all.',skills:['add']},
+ {id:'add',name:'Math',line:'Count, compare, make 5 and 10, add and take away.',skills:['add']},
  {id:'pattern',name:'Patterns',line:'Red, green, red, green… what comes next?',skills:['pattern']},
  {id:'shapes',name:'Shapes',line:'Find the circle, the star or the triangle.',skills:['shapes']},
  {id:'season',name:'Seasons',get line(){return `${SEASONS.slice(0,-1).map(cap).join(', ')} and ${cap(SEASONS.at(-1))}.`},skills:['season']},
  {id:'vowel',name:'Vowels',line:'Meet a, e, i, o, u one by one — then a or an, then make words.',skills:['vowels']}];
 const FAM=Object.fromEntries(SECT.map(x=>[x.id,{name:x.name,skills:x.skills}]));
-const GROUPS=[['Adding',['add','count']],['Patterns',['pattern']],['Shapes',['shapes']],['Seasons',['season']],['Vowels',['vowels']]];
+const GROUPS=[['Math',['add','count']],['Patterns',['pattern']],['Shapes',['shapes']],['Seasons',['season']],['Vowels',['vowels']]];
 const sk=id=>S.skills[id]=S.skills[id]||{lv:0,streak:0,demos:0,hist:[]};
 function unlocked(id){if(id==='sub')return sk('add').lv>=1||sk('count').lv>=1;if(id==='days')return sk('nextseason').lv>=1||sk('season').hist.length>=6;if(id==='nextseason')return sk('season').hist.length>=3;return true}
 
@@ -858,7 +878,7 @@ function nextQ(skip){if(!$('#play').classList.contains('on')||LES)return;const i
  if(!skip&&!sk(id).seen&&LESSON[id]){sk(id).seen=1;save();QS.force=id;runLesson(id);return}
  QS.lastSk.push(id);const L=sk(id).lv;let g,tries=0;
  do{g=SK[id].gen(L,QS.f);tries++}while(tries<40&&S.recent.slice(-60).includes(g.key)||(tries>=40&&tries<60&&S.recent.slice(-6).includes(g.key)));
- $('#lvChip').textContent=id==='vowels'?`Level ${L+1} of 12 ▾`:SK[id].lv.length>3?`Level ${L+1}`:'';$('#lvChip').classList.toggle('tap',id==='vowels');S.recent.push(g.key);CUR={...g,id,L,tries:0,t0:Date.now(),tStart:Date.now(),busy:false,fast:false};QS.asked++;
+ $('#lvChip').textContent=id==='vowels'?`Level ${L+1} of 12 ▾`:id==='add'?`Level ${L+1} of 10`:SK[id].lv.length>3?`Level ${L+1}`:'';$('#lvChip').classList.toggle('tap',id==='vowels');S.recent.push(g.key);CUR={...g,id,L,tries:0,t0:Date.now(),tStart:Date.now(),busy:false,fast:false};QS.asked++;
  $('#playPeb').innerHTML=pebble('think');$('#note').textContent='';
  const vis=$('#vis');vis.style.display=g.noVis?'none':'flex';vis.innerHTML=g.vis||'';
  document.querySelectorAll('.fly').forEach(x=>x.remove());BD=null;
@@ -1092,6 +1112,17 @@ function shapePlay(k,col,n){const pts=SPTS[k];
  let c=0;const tap=g=>{if(!LES||g.classList.contains('on'))return;g.classList.add('on');c++;g.querySelector('text').textContent=c;sfx.tap();burst(g,5,['✨']);say(String(c),false);if(c===pts.length)later(()=>talk(`Yes! A ${k} has ${pts.length} points.`,n),600)};
  $('#sp').addEventListener('click',e=>{const g=e.target.closest('.spt');if(g)tap(g)});say(`This is a ${k}. Tap each point to count them!`);
  const help=()=>{if(!LES||c===pts.length)return;const g=document.querySelector('#sp .spt:not(.on)');if(g)tap(g);later(help,1000)};later(help,14000)}
+const ADDL={add:LESSON.add,count:LESSON.count,cmp:LESSON.compare,take:LESSON.sub,
+ look(){return[n=>{V(diceHTML(4));talk('Some numbers have a shape. Four dots make a square, like on a dice.',n)},
+  n=>{V(diceHTML(3));talk('Three dots make a line.',n)},
+  n=>{V(diceHTML(5));talk('Five dots look like an X. When you know the shape, you know the number fast!',n)}]},
+ five(){const t=thing(),a=R(2,3);return[n=>{V(frameHTML(a,5,t));talk(`Here are ${nm(a,t)}. We need 5. The empty circles show what is missing.`,n)},
+  n=>talk('Let’s count the empty circles.',()=>countAlong('#vis .hole',n)),
+  n=>{$('#vis').insertAdjacentHTML('beforeend',`<div class="eq">${a} + ${5-a} = 5</div>`);talk(`${5-a} more make 5. ${a} and ${5-a} make 5.`,n)}]},
+ ten(){const t=thing(),a=R(6,8);return[n=>{V(frameHTML(a,10,t));talk(`This box has room for 10. There are ${a} ${t[2]}.`,n)},
+  n=>talk('Let’s count the empty boxes.',()=>countAlong('#vis .hole',n)),
+  n=>{$('#vis').insertAdjacentHTML('beforeend',`<div class="eq">${a} + ${10-a} = 10</div>`);talk(`${a} and ${10-a} make 10.`,n)}]}};
+LESSON.add=()=>(ADDL[SK.add.teach(sk('add').lv)]||ADDL.add)();
 function runLesson(id){if(!LESSON[id])return;LES=true;CUR=null;$('#choices').innerHTML='';N('');const intro=id.startsWith('shapes')?'Let’s play with shapes!':pick(['Watch Pebble first!','Let me show you how.','Here’s how it works.']);$('#playPeb').innerHTML=pebble('cheer');
  const steps=LESSON[id]();let i=0;const next=()=>{if(!LES)return;if(i>=steps.length){$('#playPeb').innerHTML=pebble('happy');talk('Your turn!',()=>{if(!LES)return;LES=false;nextQ(true)},700);return}steps[i++](next)};
  V('');talk(intro,next,900)}

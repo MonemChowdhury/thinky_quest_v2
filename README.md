@@ -8,7 +8,7 @@ A calm learning game for children aged 5–7, made by Niraxium.
 
 - **Feed the friends**: drag food onto a hungry friend's plate to practise counting and adding. Too few? They're still hungry. Too many? The extras hop back.
 - **Island quests**: five sections, one kind of question each:
-  1. **Adding**: 10 levels, from sums up to 3 to sums up to 20, always with pictures
+  1. **Math**: 10 levels: count to 5, quick look (dot shapes), more or fewer, make 5, add to 5, add to 5 with numbers, take away from 5, make 10 (ten-frame), add to 10, add to 10 with numbers (pictures stay as a small hint)
   2. **Patterns**: 10 levels, from red-green-red-green to four-colour patterns
   3. **Shapes**: tap a shape's points to count them, roll the circle, then find the shapes
   4. **Seasons**: five seasons in Bangladesh (summer, monsoon, autumn, winter, spring) and four in Canada and Europe (winter, spring, summer, autumn). The game picks from the device's time zone and language, and grown-ups can change it.
