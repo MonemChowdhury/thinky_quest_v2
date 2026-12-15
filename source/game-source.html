@@ -139,6 +139,11 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
 .lrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.lrow>div{background:var(--bg);border-radius:16px;padding:8px 12px;text-align:center;font-size:30px;font-weight:600;min-width:64px}.lrow small{display:block;font-size:14px;font-weight:500;color:var(--soft)}
 .dice{width:150px;height:150px}.frame{display:grid;grid-template-columns:repeat(5,54px);gap:6px;padding:8px;background:var(--bg);border-radius:16px}.frame .o{display:grid;place-items:center;width:54px;height:54px;background:#fff;border-radius:12px;font-size:30px}.frame .o.hole{border:3px dashed var(--coral);box-sizing:border-box;cursor:pointer}.frame .o.c{filter:drop-shadow(0 0 4px var(--coral))}.frame .o.c::after{content:attr(data-n);position:absolute;right:-6px;top:-6px;font-size:13px;background:var(--coral);color:#fff;border-radius:999px;min-width:20px;height:20px;display:grid;place-items:center}.frame .o{position:relative}
 @media (max-width:390px){.frame{grid-template-columns:repeat(5,46px)}.frame .o{width:46px;height:46px;font-size:26px}}
+.tray{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%;padding:8px;background:linear-gradient(#d99a59,#b97436);border-radius:18px;margin-top:6px}.bi{font-size:30px;background:none;border:0;padding:4px;cursor:pointer;line-height:1}.bplate{min-height:76px;width:min(320px,90%);border-radius:50%;background:#fff;box-shadow:inset 0 -6px 0 #e4ddd0,0 4px 0 var(--line);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;padding:10px 18px;counter-reset:b}.bplate .bi{position:relative;counter-increment:b}.bplate .bi::after{content:counter(b);position:absolute;right:-4px;top:-6px;font-size:12px;background:var(--coral);color:#fff;border-radius:999px;min-width:18px;height:18px;display:grid;place-items:center}
+.frame .o.add{animation:pin .35s;background:#fde3d8;box-shadow:inset 0 0 0 3px var(--coral)}.frame .o.blank{background:rgba(255,255,255,.5)}.frame .o.gone{opacity:.25}.frames{display:flex;flex-direction:column;gap:6px;align-items:center}.frames{gap:4px}.frames .frame{grid-template-columns:repeat(5,34px);gap:4px;padding:5px}.frames .frame .o{width:34px;height:34px;font-size:20px;border-radius:9px}.bridge .frame{grid-template-columns:repeat(5,40px);gap:4px;padding:5px}.bridge .frame .o{width:40px;height:40px;font-size:22px}.bridge .grp .o{font-size:24px}
+.nline{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:100%}.nline span{min-width:30px;height:34px;display:grid;place-items:center;background:var(--bg);border-radius:8px;font-size:17px;font-weight:600}.nline span.on{background:var(--coral);color:#fff;transform:scale(1.18)}
+@media (max-height:720px){#play .scene{width:min(100%,calc(16vh*18/8.4))}#play .wrap{gap:7px}.eq{font-size:30px}.eq.sm{font-size:24px}.grp .o{font-size:24px}.frame{grid-template-columns:repeat(5,40px);gap:4px;padding:5px}.frame .o{width:40px;height:40px;font-size:22px}.frames .frame{grid-template-columns:repeat(5,30px)}.frames .frame .o{width:30px;height:30px;font-size:17px}.bridge .frame{grid-template-columns:repeat(5,34px)}.bridge .frame .o{width:34px;height:34px;font-size:19px}.choices .ch{min-height:62px;min-width:62px;font-size:28px}.dice{width:120px;height:120px}.bi{font-size:26px}.bplate{min-height:60px}.mini{transform:scale(.65)}#play .vis{padding:8px}}
+@media (max-height:660px){.grp .o{font-size:20px}.bridge .eq{display:none}.grp{padding:5px}}
 .ng{display:flex;flex-direction:column;align-items:center;gap:2px}.ng b{font-size:30px;color:var(--sea)}.ng .grp{max-width:none}.eq.sm{font-size:30px}.mini{display:flex;align-items:center;gap:6px;transform:scale(.75)}
 .eq{font-size:40px;font-weight:600;color:var(--sea);width:100%;text-align:center}
 .plus{font-size:34px;font-weight:600;color:var(--soft)}
@@ -662,15 +667,41 @@ const nums=(ans,lo,hi,n,extra=[])=>{const set=new Set([ans]);const pool=shuffle(
 function grpHTML(k,t,gone=0,cls=''){let s=`<div class="grp ${cls}">`;for(let i=0;i<k;i++)s+=`<span class="o${i>=k-gone?' g':''}" data-tap="1">${t[0]}</span>`;return s+'</div>'}
 const DICE={1:[[50,50]],2:[[28,28],[72,72]],3:[[24,24],[50,50],[76,76]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[26,26],[74,26],[50,50],[26,74],[74,74]],6:[[28,22],[72,22],[28,50],[72,50],[28,78],[72,78]]};
 const diceHTML=k=>`<svg class="dice" viewBox="0 0 100 100" role="img" aria-label="${k} dots"><rect x="4" y="4" width="92" height="92" rx="18" fill="#fff" stroke="#d9cfbf" stroke-width="3"/>${DICE[k].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" fill="#ef7b5b"/>`).join('')}</svg>`;
-function frameHTML(k,n,t){let s=`<div class="frame f${n}">`;for(let i=0;i<n;i++)s+=i<k?`<span class="o">${t[0]}</span>`:`<span class="o hole" data-tap="1"></span>`;return s+'</div>'}
+function frameHTML(k,n,t,fill){let s=`<div class="frame f${n}"${fill?' id="fframe"':''}>`;for(let i=0;i<n;i++)s+=i<k?`<span class="o">${t[0]}</span>`:`<span class="o hole"${fill?'':' data-tap="1"'}></span>`;return s+'</div>'}
+const trayHTML=(k,t)=>`<div class="tray" id="tray">${Array(k).fill(`<button class="bi">${t[0]}</button>`).join('')}</div>`;
+const outHTML=(k,t)=>`<div class="bplate" id="bplate"></div>`+trayHTML(Math.min(9,k+R(2,3)),t);
+function framesHTML(k,t,gone=0){let s='<div class="frames">';for(let f=0;f<2;f++){s+='<div class="frame f10">';for(let i=0;i<10;i++){const j=f*10+i;s+=j<k?`<span class="o${j>=k-gone?' g gone':''}" data-tap="1">${t[0]}</span>`:'<span class="o blank"></span>'}s+='</div>'}return s+'</div>'}
+const lineHTML=n=>`<div class="nline">${Array.from({length:21},(_,i)=>`<span class="${i===n?'on':''}">${i}</span>`).join('')}</div>`;
+function setPlate(k){const pl=$('#bplate'),tr=$('#tray');if(!pl||!tr)return;const all=[...pl.children,...tr.children];all.forEach((b,i)=>(i<k?pl:tr).appendChild(b))}
+function moveBuild(b){if(!CUR||CUR.busy)return;sfx.tap();
+ if(CUR.build){const pl=$('#bplate'),tr=$('#tray');(b.parentNode===pl?tr:pl).appendChild(b);const n=pl.children.length;if(b.parentNode===pl)say(String(n),true,true);return}
+ if(CUR.fill){if(b.parentNode.id!=='tray')return;const h=document.querySelector('#fframe .hole');if(!h)return;h.classList.remove('hole');h.classList.add('add');h.textContent=b.textContent;b.remove();CUR.put=(CUR.put||0)+1;say(String(CUR.put),true,true);
+  if(!document.querySelector('#fframe .hole')){const C=CUR;later(()=>{if(CUR!==C)return;$('#tray')&&$('#tray').remove();C.ch=nums(C.ans,1,C.fill.n,3);C.q='The box is full! How many did you put in?';$('#choices').className='choices';$('#choices').innerHTML=C.ch.map((c,i)=>`<button class="ch" data-i="${i}" aria-label="${c.v}">${c.h}</button>`).join('');say(C.q);C.t0=Date.now()},700)}}}
+
 const SK={
 count:{fam:'num',name:'Counting',lv:['up to 5','up to 10','up to 15'],
  gen(L){const t=thing();const k=R([1,3,7][L],[5,10,15][L]);const q=pick([`How many ${t[2]} can you count?`,`Count the ${t[2]}. How many?`,`How many ${t[2]} are hiding here?`]);
   return{key:'count'+k+t[1],q,say:q,vis:`<div class="field" id="field"></div>`,after(){scatter(k,t[0])},ch:nums(k,1,[6,12,18][L],4),ans:k,hint:'Touch each one as you count. Each one gets a number.',demo:`Let’s count together… there are ${k}.`,tapCount:true}}},
-add:{fam:'num',name:'Math',lv:['count to 5','quick look','more or fewer','make 5','add to 5','add to 5 with numbers','take away from 5','make 10','add to 10','add to 10 with numbers'],
- teach:L=>({0:'count',1:'look',2:'cmp',3:'five',4:'add',6:'take',7:'ten'})[L],
+add:{fam:'num',name:'Math',lv:['count to 5','quick look','more or fewer','make 5','add to 5','add to 5 with numbers','take away from 5','make 10','add to 10','add to 10 with numbers','numbers 11 to 20','one more, one less','doubles','pairs that make 10','add to 20','take away within 20'],
+ teach:L=>({0:'count',1:'look',2:'cmp',3:'five',4:'add',6:'take',7:'ten',10:'teen',11:'moreless',12:'double',14:'bridge'})[L],
  gen(L,f){const pre=g=>(g.key='m'+L+g.key,g);
+  if(L==0&&Math.random()<.4){const t=thing();const k=R(2,5);const q=pick([`Put ${k} ${t[2]} on the plate.`,`Can you put ${k} ${t[2]} on the plate?`]);
+   return pre({key:'out'+k+t[1],q,say:q,build:{k,t},vis:outHTML(k,t),ch:[{v:'done',h:'<span class="em">✓</span><small>Done</small>',say:'Done',wide:true}],ans:'done',check:()=>document.querySelectorAll('#bplate .bi').length===k?'done':'x',hint:`Count the ones on the plate. Pebble asked for ${k}.`,demo:`Here are ${k} ${t[2]}.`,showFx(){setPlate(k)}})}
   if(L==0){const g=SK.count.gen(0);g.ch=nums(g.ans,1,6,3);return pre(g)}
+  if((L==3||L==7)&&Math.random()<.4){const t=thing();const n=L==3?5:10;const a=L==3?R(1,4):R(4,8);const q=n==5?`Fill the box so there are 5 ${t[2]}.`:`Fill the box so there are 10 ${t[2]}.`;
+   return pre({key:'fill'+n+a+t[1],q,say:q,fill:{n,a,t},vis:frameHTML(a,n,t,true)+trayHTML(n-a+2,t),ch:[],ans:n-a,hint:`Count the ones you put in.`,demo:`You put in ${n-a}. ${a} and ${n-a} make ${n}.`})}
+  if(L==10){const t=thing();const k=R(1,9);const q=pick([`How many ${t[2]} are there?`,`10 and ${k} more. How many?`]);
+   return pre({key:'teen'+k+t[1],q,say:q,vis:framesHTML(10+k,t),ch:nums(10+k,10,20,3),ans:10+k,hint:'The full box has 10. Count on from 10.',demo:`10 and ${k} make ${10+k}.`})}
+  if(L==11){const n=R(2,19);const more=Math.random()<.5;const ans=more?n+1:n-1;const q=more?`What is one more than ${n}?`:`What is one less than ${n}?`;
+   return pre({key:'ml'+n+more,q,say:q,vis:lineHTML(n),ch:nums(ans,1,20,3,[n]),ans,hint:more?'One more is the next number on the line.':'One less is the number just before.',demo:`One ${more?'more':'less'} than ${n} is ${ans}.`})}
+  if(L==12){const t=thing();const a=R(1,Math.random()<.6?5:9);const q=pick([`${a} and ${a} more. How many?`,`Double ${a}! How many altogether?`]);
+   return pre({key:'dbl'+a+t[1],q,say:q,vis:grpHTML(a,t)+'<span class="plus">+</span>'+grpHTML(a,t),ch:nums(2*a,2,20,3,[a]),ans:2*a,hint:`Both sides have ${a}. Count them all.`,demo:`Double ${a} is ${2*a}.`,tapCount:true})}
+  if(L==13){const t=thing();const a=R(1,9);const q=`${a} and what make 10?`;
+   return pre({key:'b10'+a,q,say:q,vis:`<div class="eq">${a} + ? = 10</div><div class="mini">${frameHTML(a,10,t)}</div>`,ch:nums(10-a,1,9,4),ans:10-a,hint:'Look at the box. Count the empty spaces.',demo:`${a} and ${10-a} make 10.`})}
+  if(L==14){const t=thing();let a,b;do{a=R(6,9);b=R(2,9)}while(a+b<11||a+b>18);const q=pick(ADD_T)(a,b,t,f.n.split(' ')[0])+' '+pick(ADD_Q);
+   return pre({key:`br${a}+${b}`,q,say:q,vis:`<div class="bridge" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px"><div class="eq sm">${a} + ${b} = ?</div>${frameHTML(a,10,t)}<span class="plus">+</span>${grpHTML(b,t)}</div>`,ch:nums(a+b,10,20,4,[a+b+1,a+b-1]),ans:a+b,hint:`Fill the box to 10 first. ${10-a} of the ${b} go in. Then count what is left.`,demo:`${a} and ${10-a} make 10. ${b-(10-a)} more makes ${a+b}.`})}
+  if(L==15){const t=thing();const a=R(11,19),b=R(1,9);const q=pick(SUB_T)(a,b,t,f.n.split(' ')[0])+' '+pick(SUB_Q);
+   return pre({key:`s20${a}-${b}`,q,say:q,vis:framesHTML(a,t,b),ch:nums(a-b,1,19,4,[a-b+1]),ans:a-b,hint:'Don’t count the faded ones. They went away.',demo:`${a} take away ${b} leaves ${a-b}.`,tapCount:true})}
   if(L==1){const k=R(1,5);const q=pick(['Have a quick look. How many dots?','Look! How many dots do you see?','How many dots? Look at the shape!']);
    return pre({key:'look'+k,q,say:q,vis:diceHTML(k),ch:nums(k,1,6,3),ans:k,hint:'Look at the shape the dots make, like on a dice.',demo:`These dots make ${k}.`})}
   if(L==2)return pre(SK.compare.gen(Math.random()<.6?0:1));
@@ -878,7 +909,7 @@ function nextQ(skip){if(!$('#play').classList.contains('on')||LES)return;const i
  if(!skip&&!sk(id).seen&&LESSON[id]){sk(id).seen=1;save();QS.force=id;runLesson(id);return}
  QS.lastSk.push(id);const L=sk(id).lv;let g,tries=0;
  do{g=SK[id].gen(L,QS.f);tries++}while(tries<40&&S.recent.slice(-60).includes(g.key)||(tries>=40&&tries<60&&S.recent.slice(-6).includes(g.key)));
- $('#lvChip').textContent=id==='vowels'?`Level ${L+1} of 12 ▾`:id==='add'?`Level ${L+1} of 10`:SK[id].lv.length>3?`Level ${L+1}`:'';$('#lvChip').classList.toggle('tap',id==='vowels');S.recent.push(g.key);CUR={...g,id,L,tries:0,t0:Date.now(),tStart:Date.now(),busy:false,fast:false};QS.asked++;
+ $('#lvChip').textContent=id==='vowels'?`Level ${L+1} of 12 ▾`:id==='add'?`Level ${L+1} of 16`:SK[id].lv.length>3?`Level ${L+1}`:'';$('#lvChip').classList.toggle('tap',id==='vowels');S.recent.push(g.key);CUR={...g,id,L,tries:0,t0:Date.now(),tStart:Date.now(),busy:false,fast:false};QS.asked++;
  $('#playPeb').innerHTML=pebble('think');$('#note').textContent='';
  const vis=$('#vis');vis.style.display=g.noVis?'none':'flex';vis.innerHTML=g.vis||'';
  document.querySelectorAll('.fly').forEach(x=>x.remove());BD=null;
@@ -887,9 +918,9 @@ function nextQ(skip){if(!$('#play').classList.contains('on')||LES)return;const i
 let countN=0;
 function scatter(k,e){const f=$('#field');const W=f.clientWidth||300,H=f.clientHeight||190;const cols=Math.max(3,Math.round(Math.sqrt(k*W/H)+.5)),rows=Math.ceil(k/cols)+(k>6?1:0);const cells=shuffle(Array.from({length:cols*rows},(_,i)=>i)).slice(0,k);
  f.innerHTML=cells.map(c=>{const cx=(c%cols+.5)/cols,cy=(Math.floor(c/cols)+.5)/rows;const x=Math.min(92,Math.max(8,cx*100+R(-6,6)*(1/cols*3))),y=Math.min(86,Math.max(14,cy*100+R(-8,8)/rows*2));return `<span class="obj" data-tap="1" style="left:${x}%;top:${y}%;rotate:${R(-14,14)}deg">${e}</span>`}).join('')}
-$('#vis').addEventListener('click',e=>{if(!CUR)return;const hb=e.target.closest('.hear');if(hb){sfx.tap();say(cap(CUR.word2||'')+'.',true,true);hb.classList.remove('ping');void hb.offsetWidth;hb.classList.add('ping');return}const o=e.target.closest('[data-tap]');if(o&&CUR.tapCount&&!o.classList.contains('gone')){if(o.classList.contains('c'))return;countN++;o.classList.add('c');o.dataset.n=countN;sfx.tap();say(String(countN));return}
+$('#vis').addEventListener('click',e=>{if(!CUR)return;{const bi=e.target.closest('.bi');if(bi&&(CUR.build||CUR.fill)){moveBuild(bi);return}}const hb=e.target.closest('.hear');if(hb){sfx.tap();say(cap(CUR.word2||'')+'.',true,true);hb.classList.remove('ping');void hb.offsetWidth;hb.classList.add('ping');return}const o=e.target.closest('[data-tap]');if(o&&CUR.tapCount&&!o.classList.contains('gone')){if(o.classList.contains('c'))return;countN++;o.classList.add('c');o.dataset.n=countN;sfx.tap();say(String(countN));return}
  const g=e.target.closest('.gpick');if(g)answer(g.dataset.g,g)});
-$('#choices').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b||!CUR||CUR.drop)return;const c=CUR.ch[+b.dataset.i];if(c.say&&CUR.id!=='vowel')say(c.say,true,true);answer(c.v,b)});
+$('#choices').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b||!CUR||CUR.drop)return;const c=CUR.ch[+b.dataset.i];if(c.say&&CUR.id!=='vowel')say(c.say,true,true);answer(CUR.check?CUR.check():c.v,b)});
 $('#sayBtn').onclick=()=>{if(CUR){say(CUR.say);if(CUR.word2)say(cap(CUR.word2)+'.',false,true)}};
 function answer(v,el){if(CUR.busy)return;const dt=Date.now()-CUR.t0;const ok=String(v)===String(CUR.ans);
  if(ok){CUR.busy=true;el.classList.add('yes');$('#playPeb').innerHTML=pebble('cheer');$('#playPeb').classList.remove('hop');void $('#playPeb').offsetWidth;$('#playPeb').classList.add('hop');burst(el);sfx.yes();const first=CUR.tries===0;const msg=(CUR.yay?CUR.yay+' ':'')+(first?pick(PRAISE):pick(PRAISE_H));
@@ -900,7 +931,7 @@ function answer(v,el){if(CUR.busy)return;const dt=Date.now()-CUR.t0;const ok=Str
  else if(CUR.tries===1){const hm=pick(TRY)+' '+CUR.hint;$('#note').textContent=shown(hm);say(hm);if(CUR.hintFx)later(CUR.hintFx,2500);if(CUR.id==='first'||CUR.id==='rhyme')later(()=>CUR&&CUR.ch.forEach(c=>say(c.say,false)),3200);if(CUR.tapCount)document.querySelectorAll('#vis [data-tap]:not(.gone)').forEach((o,i)=>later(()=>{o.style.transform='scale(1.25)';later(()=>o.style.transform='',250)},i*120))}
  if(CUR.tries>=2){CUR.busy=true;record('d');const C=CUR;$('#playPeb').innerHTML=pebble('happy');
   if(C.tapCount){document.querySelectorAll('#vis .c').forEach(o=>o.classList.remove('c'));const t=[...document.querySelectorAll('.ch')].find((b,i)=>String(C.ch[i].v)===String(C.ans));$('#note').textContent='Let’s count them together.';say(pick(DEMO)+' Let’s count them together.');later(()=>countAlong(C.id==='count'?'#vis .obj':'#vis .o:not(.gone)',()=>{if(t)t.classList.add('show');$('#note').textContent=C.demo;talk(C.demo,()=>later(nextQ,500))}),2200);C.t0=Date.now();return}
-  const d=pick(DEMO)+' '+CUR.demo;$('#note').textContent=shown(d);say(d);
+  if(CUR.showFx)CUR.showFx();const d=pick(DEMO)+' '+CUR.demo;$('#note').textContent=shown(d);say(d);
   const t=CUR.group?document.querySelector(`.gpick[data-g="${CUR.ans}"]`):[...document.querySelectorAll('.ch')].find((b,i)=>String(CUR.ch[i].v)===String(CUR.ans));if(t)t.classList.add('show');later(nextQ,4200)}
  CUR.t0=Date.now()}
 function burst(el,n=12,chars=['✨','⭐','💛','🌟']){if(!el)return;const r=el.getBoundingClientRect();for(let i=0;i<n;i++){const s=document.createElement('span');s.className='spark';s.textContent=pick(chars);const a=Math.random()*Math.PI*2,d=60+Math.random()*70;s.style.left=r.left+r.width/2+'px';s.style.top=r.top+r.height/2+'px';s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d-30+'px');s.style.animationDelay=Math.random()*.15+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),1300)}}
@@ -1122,6 +1153,19 @@ const ADDL={add:LESSON.add,count:LESSON.count,cmp:LESSON.compare,take:LESSON.sub
  ten(){const t=thing(),a=R(6,8);return[n=>{V(frameHTML(a,10,t));talk(`This box has room for 10. There are ${a} ${t[2]}.`,n)},
   n=>talk('Let’s count the empty boxes.',()=>countAlong('#vis .hole',n)),
   n=>{$('#vis').insertAdjacentHTML('beforeend',`<div class="eq">${a} + ${10-a} = 10</div>`);talk(`${a} and ${10-a} make 10.`,n)}]}};
+ADDL.teen=()=>{const t=thing(),k=R(2,5);return[n=>{V(framesHTML(10,t));talk(`A full box has 10 ${t[2]}.`,n)},
+  n=>{V(framesHTML(10+k,t));talk(`Now ${k} more come. We don’t count the full box again. We say 10, and count on.`,n)},
+  n=>{const os=[...document.querySelectorAll('#vis .frame:last-child .o:not(.blank)')];let i=0;const tk=()=>{if(i>=os.length){later(n,500);return}const o=os[i++];o.classList.add('c');o.dataset.n=10+i;sfx.tap();say(String(10+i),false);later(tk,850)};tk()},
+  n=>talk(`10 and ${k} make ${10+k}.`,n)]};
+ADDL.moreless=()=>{const v=R(5,12);return[n=>{V(lineHTML(v));talk(`Numbers live on a line, in order. Here is ${v}.`,n)},
+  n=>{V(lineHTML(v+1));talk(`One more is the next number. One more than ${v} is ${v+1}.`,n)},
+  n=>{V(lineHTML(v-1));talk(`One less is the number before. One less than ${v} is ${v-1}.`,n)}]};
+ADDL.double=()=>{const t=thing(),a=R(2,4);return[n=>{V(grpHTML(a,t)+'<span class="plus">+</span>'+grpHTML(a,t));talk(`Double means two groups that are the same. ${a} and ${a}.`,n)},
+  n=>talk('Let’s count them all.',()=>countAlong('#vis .o',n)),
+  n=>{$('#vis').insertAdjacentHTML('beforeend',`<div class="eq">${a} + ${a} = ${2*a}</div>`);talk(`Double ${a} is ${2*a}.`,n)}]};
+ADDL.bridge=()=>{const t=thing(),a=8,b=5;return[n=>{V(`<div class="eq sm">8 + 5 = ?</div>`+frameHTML(a,10,t)+'<span class="plus">+</span>'+grpHTML(b,t));talk('Here is a clever trick. 8 and 5.',n)},
+  n=>{V(frameHTML(10,10,t)+'<span class="plus">+</span>'+grpHTML(3,t));talk('2 of the 5 jump into the box. Now the box is full: 10.',n)},
+  n=>{$('#vis').insertAdjacentHTML('beforeend','<div class="eq">10 + 3 = 13</div>');talk('3 are left. 10 and 3 make 13. So 8 and 5 make 13!',n)}]};
 LESSON.add=()=>(ADDL[SK.add.teach(sk('add').lv)]||ADDL.add)();
 function runLesson(id){if(!LESSON[id])return;LES=true;CUR=null;$('#choices').innerHTML='';N('');const intro=id.startsWith('shapes')?'Let’s play with shapes!':pick(['Watch Pebble first!','Let me show you how.','Here’s how it works.']);$('#playPeb').innerHTML=pebble('cheer');
  const steps=LESSON[id]();let i=0;const next=()=>{if(!LES)return;if(i>=steps.length){$('#playPeb').innerHTML=pebble('happy');talk('Your turn!',()=>{if(!LES)return;LES=false;nextQ(true)},700);return}steps[i++](next)};
